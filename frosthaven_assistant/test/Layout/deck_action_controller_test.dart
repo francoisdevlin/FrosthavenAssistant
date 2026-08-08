@@ -8,6 +8,7 @@ import 'package:frosthaven_assistant/Layout/deck_action_controller.dart';
 import 'package:frosthaven_assistant/Layout/select_deck_action.dart';
 import 'package:frosthaven_assistant/Resource/commands/draw_modifier_card_command.dart';
 import 'package:frosthaven_assistant/Resource/game_methods.dart';
+import 'package:frosthaven_assistant/Resource/scaling.dart';
 import 'package:frosthaven_assistant/Resource/settings.dart';
 import 'package:frosthaven_assistant/Resource/state/game_state.dart';
 import 'package:frosthaven_assistant/l10n/app_localizations.dart';
@@ -50,6 +51,13 @@ void main() {
     FlutterError.onError = originalOnError;
   }
 
+  /// One wheel item's width in px: the drag distance that moves the selection
+  /// by one action.
+  double itemExtent(WidgetTester tester) {
+    final context = tester.element(find.byType(ModifierDeckWidget));
+    return 48 * getScaleByReference(context);
+  }
+
   /// Starts a horizontal drag on the draw pile, moves [distance] px past the
   /// touch slop, and returns the gesture without releasing it.
   Future<TestGesture> dragOnDrawPile(
@@ -77,7 +85,7 @@ void main() {
       expect(find.byType(SelectDeckAction), findsNothing);
     });
 
-    testWidgets('releasing inside the dead zone does nothing', (
+    testWidgets('releasing on the empty slot does nothing', (
       WidgetTester tester,
     ) async {
       final deck = GameMethods.getModifierDeck(
@@ -107,7 +115,7 @@ void main() {
       expect(deck.discardPileSize, greaterThan(0));
 
       await pumpWidget(tester, monsterDeckName);
-      final gesture = await dragOnDrawPile(tester, 40);
+      final gesture = await dragOnDrawPile(tester, itemExtent(tester));
       await gesture.up();
       await tester.pump();
 
@@ -122,7 +130,7 @@ void main() {
       final blessBefore = deck.getRemovable("bless").value;
 
       await pumpWidget(tester, monsterDeckName);
-      final gesture = await dragOnDrawPile(tester, 100);
+      final gesture = await dragOnDrawPile(tester, 2 * itemExtent(tester));
       await gesture.up();
       await tester.pump();
 
@@ -136,8 +144,9 @@ void main() {
       );
       final curseBefore = deck.getRemovable("curse").value;
 
+      //overshooting past the last item clamps to it
       await pumpWidget(tester, monsterDeckName);
-      final gesture = await dragOnDrawPile(tester, 200);
+      final gesture = await dragOnDrawPile(tester, 4 * itemExtent(tester));
       await gesture.up();
       await tester.pump();
 

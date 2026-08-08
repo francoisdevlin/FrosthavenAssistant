@@ -19,14 +19,12 @@ enum DeckAction { shuffle, bless, curse }
 class SelectDeckAction extends StatefulWidget {
   final String deckName;
   final ValueNotifier<double> delta;
-  final ValueNotifier<int> time;
   final GameState? gameState;
 
   const SelectDeckAction(
       {super.key,
       required this.deckName,
       required this.delta,
-      required this.time,
       this.gameState});
 
   @override
@@ -85,8 +83,7 @@ class SelectDeckActionState extends State<SelectDeckAction> {
 
   void _onDragged() {
     if (!mounted) return;
-    scrollTheWheel(
-        widget.delta.value, widget.time.value, getScaleByReference(context));
+    scrollTheWheel(widget.delta.value, getScaleByReference(context));
   }
 
   /// Executes the selected action, if any. Called when the overlay is removed
@@ -121,12 +118,13 @@ class SelectDeckActionState extends State<SelectDeckAction> {
     selected = _kItems.length - 1;
   }
 
-  void scrollTheWheel(double totalDelta, int timeMicroSeconds, double scale) {
+  void scrollTheWheel(double totalDelta, double scale) {
     final sc = scrollController;
     if (sc == null || !sc.hasClients) return;
     final double initialPosition = sc.initialItem * itemExtent * scale;
-    // 1:1 with the pointer: the strip follows the total drag distance exactly,
-    // so replaying the same total on an unrelated rebuild is a no-op.
+    // 1:1 with the pointer: jump straight to the offset the total drag
+    // distance dictates. No time-based animation — the pointer is the
+    // animation, and animateTo here lags the strip behind it.
     double target = initialPosition - totalDelta;
     //don't go over limit/don't account for extra drag at end of range
     final double maxOffset = itemExtent * scale * (_kItems.length - 1);
@@ -136,13 +134,7 @@ class SelectDeckActionState extends State<SelectDeckAction> {
     if (target < 0) {
       target = 0;
     }
-    if (timeMicroSeconds > 0) {
-      sc.animateTo(target,
-          duration: Duration(microseconds: timeMicroSeconds),
-          curve: Curves.linear);
-    } else {
-      sc.jumpTo(target);
-    }
+    sc.jumpTo(target);
   }
 
   Widget _buildItemContent(int index, bool isSelected, double scale) {

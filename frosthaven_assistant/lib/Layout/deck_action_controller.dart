@@ -33,7 +33,6 @@ class DeckActionControllerState extends State<DeckActionController> {
       HealthWheelControllerViewModel(gameState: widget.gameState);
 
   final wheelDelta = ValueNotifier<double>(0);
-  final wheelTimeDelta = ValueNotifier<int>(0);
 
   @override
   void dispose() {
@@ -64,7 +63,6 @@ class DeckActionControllerState extends State<DeckActionController> {
         key: UniqueKey(),
         deckName: widget.name,
         delta: wheelDelta,
-        time: wheelTimeDelta,
         gameState: widget.gameState);
 
     final overlayEntry = OverlayEntry(
@@ -83,34 +81,20 @@ class DeckActionControllerState extends State<DeckActionController> {
   @override
   Widget build(BuildContext context) {
     double scale = getScaleByReference(context);
-    int? lastTimeStamp;
 
     return GestureDetector(
         onHorizontalDragStart: (details) {
           hideOverlay();
           wheelDelta.value = 0;
-          wheelTimeDelta.value = 0;
           showOverlay(scale, context);
         },
         onHorizontalDragCancel: () {
           hideOverlay();
         },
         onHorizontalDragUpdate: (DragUpdateDetails details) {
-          int timeDiff = 0;
-          final lastTime = lastTimeStamp;
-          if (lastTime != null) {
-            final timeStamp = details.sourceTimeStamp;
-            if (timeStamp != null) {
-              timeDiff = timeStamp.inMicroseconds - lastTime;
-            }
-          }
-
-          wheelTimeDelta.value = timeDiff;
           //accumulated total (not the per-event delta the health wheel sends):
           //replaying the same value on an unrelated rebuild is then harmless
           wheelDelta.value = wheelDelta.value + details.delta.dx;
-
-          lastTimeStamp = details.sourceTimeStamp?.inMicroseconds;
         },
         onHorizontalDragEnd: (details) {
           //close overlay: SelectDeckAction executes the selected action on deactivate

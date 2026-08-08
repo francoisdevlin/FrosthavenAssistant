@@ -1,0 +1,156 @@
+// ignore_for_file: no-magic-number
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosthaven_assistant/Layout/ModifierDeckWidget/modifier_deck_widget.dart';
+import 'package:frosthaven_assistant/Layout/deck_action_controller.dart';
+import 'package:frosthaven_assistant/Layout/select_deck_action.dart';
+import 'package:frosthaven_assistant/Resource/commands/draw_modifier_card_command.dart';
+import 'package:frosthaven_assistant/Resource/game_methods.dart';
+import 'package:frosthaven_assistant/Resource/settings.dart';
+import 'package:frosthaven_assistant/Resource/state/game_state.dart';
+import 'package:frosthaven_assistant/l10n/app_localizations.dart';
+import 'package:frosthaven_assistant/services/service_locator.dart';
+
+import '../command/test_helpers.dart';
+
+void main() {
+  setUpAll(() async {
+    await setUpGame();
+  });
+
+  setUp(() {
+    getIt<GameState>().clearList();
+    getIt<Settings>().enableDeckActionDrag.value = true;
+  });
+
+  // '' resolves to the monster modifier deck in GameMethods.getModifierDeck
+  const monsterDeckName = '';
+
+  Future<void> pumpWidget(WidgetTester tester, String name) async {
+    final originalOnError = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = originalOnError);
+    FlutterError.onError = ignoreOverflowErrors;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en')],
+        home: Scaffold(
+          body: Center(child: ModifierDeckWidget(name: name)),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    FlutterError.onError = originalOnError;
+  }
+
+  /// Starts a horizontal drag on the draw pile, moves [distance] px past the
+  /// touch slop, and returns the gesture without releasing it.
+  Future<TestGesture> dragOnDrawPile(
+      WidgetTester tester, double distance) async {
+    final center = tester.getCenter(find.byType(DeckActionController));
+    final gesture = await tester.startGesture(center);
+    // consume the touch slop so the horizontal drag is accepted
+    await gesture.moveBy(const Offset(20, 0));
+    await tester.pump();
+    await gesture.moveBy(Offset(distance, 0));
+    await tester.pump();
+    return gesture;
+  }
+
+  group('DeckActionController', () {
+    testWidgets('drag shows the action overlay and releasing closes it', (
+      WidgetTester tester,
+    ) async {
+      await pumpWidget(tester, monsterDeckName);
+      final gesture = await dragOnDrawPile(tester, 10);
+      expect(find.byType(SelectDeckAction), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(find.byType(SelectDeckAction), findsNothing);
+    });
+
+    testWidgets('releasing inside the dead zone does nothing', (
+      WidgetTester tester,
+    ) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final blessBefore = deck.getRemovable("bless").value;
+      final discardBefore = deck.discardPileSize;
+
+      await pumpWidget(tester, monsterDeckName);
+      final gesture = await dragOnDrawPile(tester, 2);
+      await gesture.up();
+      await tester.pump();
+
+      expect(deck.getRemovable("bless").value, blessBefore);
+      expect(deck.discardPileSize, discardBefore);
+    });
+
+    testWidgets('a short drag selects shuffle', (WidgetTester tester) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      getIt<GameState>().action(
+        DrawModifierCardCommand(monsterDeckName, gameState: getIt<GameState>()),
+      );
+      expect(deck.discardPileSize, greaterThan(0));
+
+      await pumpWidget(tester, monsterDeckName);
+      final gesture = await dragOnDrawPile(tester, 40);
+      await gesture.up();
+      await tester.pump();
+
+      expect(deck.discardPileSize, 0);
+    });
+
+    testWidgets('a medium drag adds a bless', (WidgetTester tester) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final blessBefore = deck.getRemovable("bless").value;
+
+      await pumpWidget(tester, monsterDeckName);
+      final gesture = await dragOnDrawPile(tester, 100);
+      await gesture.up();
+      await tester.pump();
+
+      expect(deck.getRemovable("bless").value, blessBefore + 1);
+    });
+
+    testWidgets('a long drag adds a curse', (WidgetTester tester) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final curseBefore = deck.getRemovable("curse").value;
+
+      await pumpWidget(tester, monsterDeckName);
+      final gesture = await dragOnDrawPile(tester, 200);
+      await gesture.up();
+      await tester.pump();
+
+      expect(deck.getRemovable("curse").value, curseBefore + 1);
+    });
+
+    testWidgets('controller is absent when the setting is disabled', (
+      WidgetTester tester,
+    ) async {
+      getIt<Settings>().enableDeckActionDrag.value = false;
+
+      await pumpWidget(tester, monsterDeckName);
+      expect(find.byType(DeckActionController), findsNothing);
+    });
+  });
+}

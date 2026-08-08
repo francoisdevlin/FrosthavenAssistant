@@ -282,6 +282,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Колесо HP: тяните влево-вправо для изменения';
 
   @override
+  String get settingsDeckActionDrag =>
+      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
+
+  @override
+  String get deckActionShuffle => 'Shuffle';
+
+  @override
   String get settingsFullscreen => 'Полный экран';
 
   @override
@@ -1134,6 +1141,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cmdDrawMonsterModifierCard => 'Взять карту модификатора монстра';
+
+  @override
+  String get cmdShuffleMonsterModifierDeck => 'Shuffle monster modifier deck';
+
+  @override
+  String cmdShuffleModifierDeck(String name) {
+    return 'Shuffle $name modifier deck';
+  }
 
   @override
   String cmdIncreaseHealth(String figure, int amount) {

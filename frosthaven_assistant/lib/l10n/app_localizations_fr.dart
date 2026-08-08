@@ -284,6 +284,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Roue de vie : glisser gauche-droite pour changer';
 
   @override
+  String get settingsDeckActionDrag =>
+      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
+
+  @override
+  String get deckActionShuffle => 'Shuffle';
+
+  @override
   String get settingsFullscreen => 'Plein écran';
 
   @override
@@ -1136,6 +1143,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cmdDrawMonsterModifierCard => 'Piocher carte modificateur monstre';
+
+  @override
+  String get cmdShuffleMonsterModifierDeck => 'Shuffle monster modifier deck';
+
+  @override
+  String cmdShuffleModifierDeck(String name) {
+    return 'Shuffle $name modifier deck';
+  }
 
   @override
   String cmdIncreaseHealth(String figure, int amount) {

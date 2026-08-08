@@ -39,6 +39,8 @@ class ModifierDeckViewModel {
   // Derived state
   ModifierDeck get deck => GameMethods.getModifierDeck(name, _gameState);
 
+  bool get deckActionDragEnabled => _settings.enableDeckActionDrag.value;
+
   Character? get currentCharacter {
     final c = GameMethods.getCurrentCharacter();
     if (c != null && c.id == deck.name) return c;

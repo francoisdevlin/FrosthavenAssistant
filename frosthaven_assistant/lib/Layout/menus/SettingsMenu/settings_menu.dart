@@ -308,6 +308,14 @@ class SettingsMenuState extends State<SettingsMenu> {
                   settings.saveToDisk();
                   _gameState.updateAllUI();
                 }),
+            SettingsCheckbox(
+                title: l10n.settingsDeckActionDrag,
+                notifier: settings.enableDeckActionDrag,
+                onChanged: (v) {
+                  settings.enableDeckActionDrag.value = v;
+                  settings.saveToDisk();
+                  _gameState.updateAllUI();
+                }),
             if (!Platform.isIOS)
               SettingsCheckbox(
                   title: l10n.settingsFullscreen,

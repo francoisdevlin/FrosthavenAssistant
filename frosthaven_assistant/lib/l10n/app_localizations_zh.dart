@@ -276,6 +276,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHealthWheel => '生命值滚轮：左右拖动更改';
 
   @override
+  String get settingsDeckActionDrag =>
+      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
+
+  @override
+  String get deckActionShuffle => 'Shuffle';
+
+  @override
   String get settingsFullscreen => '全屏';
 
   @override
@@ -1115,6 +1122,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cmdDrawMonsterModifierCard => '抽取怪物修改卡牌';
+
+  @override
+  String get cmdShuffleMonsterModifierDeck => 'Shuffle monster modifier deck';
+
+  @override
+  String cmdShuffleModifierDeck(String name) {
+    return 'Shuffle $name modifier deck';
+  }
 
   @override
   String cmdIncreaseHealth(String figure, int amount) {

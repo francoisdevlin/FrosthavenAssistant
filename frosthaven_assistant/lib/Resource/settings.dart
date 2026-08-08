@@ -55,6 +55,7 @@ class Settings {
   final fhHazTerrainCalcInOGGloom = ValueNotifier<bool>(true);
   final showCharacterAMD = ValueNotifier<bool>(true);
   final enableHeathWheel = ValueNotifier<bool>(true);
+  final enableDeckActionDrag = ValueNotifier<bool>(true);
 
   //used for both initiative and search menus
   final softNumpadInput = ValueNotifier<bool>(false);
@@ -337,6 +338,10 @@ class Settings {
         enableHeathWheel.value = data["enableHeathWheel"];
       }
 
+      if (data["enableDeckActionDrag"] != null) {
+        enableDeckActionDrag.value = data["enableDeckActionDrag"];
+      }
+
       if (data["locale"] != null) {
         locale.value = data["locale"];
       }
@@ -393,6 +398,7 @@ class Settings {
         '"fhHazTerrainCalcInOGGloom": ${fhHazTerrainCalcInOGGloom.value}, '
         '"showCharacterAMD": ${showCharacterAMD.value}, '
         '"enableHeathWheel": ${enableHeathWheel.value}, '
+        '"enableDeckActionDrag": ${enableDeckActionDrag.value}, '
         '"locale": "${locale.value}", '
         '"saves": ${jsonEncode(saves.value)}, '
         '"characterSaves": ${jsonEncode(characterSaves.value)}, '

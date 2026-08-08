@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frosthaven_assistant/Layout/ModifierCardWidget/modifier_card_widget.dart';
+import 'package:frosthaven_assistant/Layout/deck_action_controller.dart';
 import 'package:frosthaven_assistant/Layout/view_models/modifier_deck_view_model.dart';
 import 'package:frosthaven_assistant/Resource/app_constants.dart';
 import 'package:frosthaven_assistant/Resource/game_data.dart';
@@ -196,9 +197,7 @@ class ModifierDeckWidgetState extends State<ModifierDeckWidget> {
                         'assets/images/class-icons/$currentCharacterName.png'),
                   );
 
-                  return Row(
-                    children: [
-                      InkWell(
+                  final drawPile = InkWell(
                           onTap: () {
                             setState(_drawAndAnimate);
                           },
@@ -255,7 +254,16 @@ class ModifierDeckWidgetState extends State<ModifierDeckWidget> {
                                   deck.drawPileSize.toString(),
                                   style: textStyle,
                                 )),
-                          ])),
+                          ]));
+
+                  return Row(
+                    children: [
+                      _vm.deckActionDragEnabled
+                          ? DeckActionController(
+                              name: widget.name,
+                              gameState: widget.gameState,
+                              child: drawPile)
+                          : drawPile,
                       SizedBox(
                         width: kSmallMargin * userScalingBars,
                       ),

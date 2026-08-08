@@ -611,6 +611,18 @@ abstract class AppLocalizations {
   /// **'Enable heath wheel: drag left-right to change health'**
   String get settingsHealthWheel;
 
+  /// No description provided for @settingsDeckActionDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse'**
+  String get settingsDeckActionDrag;
+
+  /// No description provided for @deckActionShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get deckActionShuffle;
+
   /// No description provided for @settingsFullscreen.
   ///
   /// In en, this message translates to:
@@ -2038,6 +2050,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw monster modifier card'**
   String get cmdDrawMonsterModifierCard;
+
+  /// No description provided for @cmdShuffleMonsterModifierDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle monster modifier deck'**
+  String get cmdShuffleMonsterModifierDeck;
+
+  /// No description provided for @cmdShuffleModifierDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle {name} modifier deck'**
+  String cmdShuffleModifierDeck(String name);
 
   /// No description provided for @cmdIncreaseHealth.
   ///

@@ -278,6 +278,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsHealthWheel => 'วงล้อ HP: ลากซ้าย-ขวาเพื่อเปลี่ยน';
 
   @override
+  String get settingsDeckActionDrag =>
+      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
+
+  @override
+  String get deckActionShuffle => 'Shuffle';
+
+  @override
   String get settingsFullscreen => 'เต็มหน้าจอ';
 
   @override
@@ -1122,6 +1129,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cmdDrawMonsterModifierCard => 'จั่วการ์ดปรับแต่งมอนสเตอร์';
+
+  @override
+  String get cmdShuffleMonsterModifierDeck => 'Shuffle monster modifier deck';
+
+  @override
+  String cmdShuffleModifierDeck(String name) {
+    return 'Shuffle $name modifier deck';
+  }
 
   @override
   String cmdIncreaseHealth(String figure, int amount) {

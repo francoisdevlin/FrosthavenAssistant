@@ -281,11 +281,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Koło życia: przeciągnij lewo-prawo by zmienić';
 
   @override
-  String get settingsDeckActionDrag =>
-      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
-
-  @override
-  String get deckActionShuffle => 'Shuffle';
+  String get settingsDeckActionMenu =>
+      'Enable deck actions: long-press a modifier deck to shuffle or add a bless, curse or -1 card';
 
   @override
   String get settingsFullscreen => 'Pełny ekran';

@@ -276,11 +276,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHealthWheel => 'HP 휠: 좌우로 드래그하여 변경';
 
   @override
-  String get settingsDeckActionDrag =>
-      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
-
-  @override
-  String get deckActionShuffle => 'Shuffle';
+  String get settingsDeckActionMenu =>
+      'Enable deck actions: long-press a modifier deck to shuffle or add a bless, curse or -1 card';
 
   @override
   String get settingsFullscreen => '전체 화면';

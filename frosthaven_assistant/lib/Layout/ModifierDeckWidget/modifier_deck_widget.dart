@@ -258,7 +258,7 @@ class ModifierDeckWidgetState extends State<ModifierDeckWidget> {
 
                   return Row(
                     children: [
-                      _vm.deckActionDragEnabled
+                      _vm.deckActionMenuEnabled
                           ? DeckActionController(
                               name: widget.name,
                               gameState: widget.gameState,

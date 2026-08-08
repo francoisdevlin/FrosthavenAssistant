@@ -611,17 +611,11 @@ abstract class AppLocalizations {
   /// **'Enable heath wheel: drag left-right to change health'**
   String get settingsHealthWheel;
 
-  /// No description provided for @settingsDeckActionDrag.
+  /// No description provided for @settingsDeckActionMenu.
   ///
   /// In en, this message translates to:
-  /// **'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse'**
-  String get settingsDeckActionDrag;
-
-  /// No description provided for @deckActionShuffle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shuffle'**
-  String get deckActionShuffle;
+  /// **'Enable deck actions: long-press a modifier deck to shuffle or add a bless, curse or -1 card'**
+  String get settingsDeckActionMenu;
 
   /// No description provided for @settingsFullscreen.
   ///

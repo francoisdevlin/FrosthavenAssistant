@@ -278,11 +278,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsHealthWheel => 'วงล้อ HP: ลากซ้าย-ขวาเพื่อเปลี่ยน';
 
   @override
-  String get settingsDeckActionDrag =>
-      'Enable deck actions: drag left-right on a modifier deck to shuffle, bless or curse';
-
-  @override
-  String get deckActionShuffle => 'Shuffle';
+  String get settingsDeckActionMenu =>
+      'Enable deck actions: long-press a modifier deck to shuffle or add a bless, curse or -1 card';
 
   @override
   String get settingsFullscreen => 'เต็มหน้าจอ';

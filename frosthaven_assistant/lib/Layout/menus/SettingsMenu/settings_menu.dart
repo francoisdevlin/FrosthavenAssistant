@@ -309,10 +309,10 @@ class SettingsMenuState extends State<SettingsMenu> {
                   _gameState.updateAllUI();
                 }),
             SettingsCheckbox(
-                title: l10n.settingsDeckActionDrag,
-                notifier: settings.enableDeckActionDrag,
+                title: l10n.settingsDeckActionMenu,
+                notifier: settings.enableDeckActionMenu,
                 onChanged: (v) {
-                  settings.enableDeckActionDrag.value = v;
+                  settings.enableDeckActionMenu.value = v;
                   settings.saveToDisk();
                   _gameState.updateAllUI();
                 }),

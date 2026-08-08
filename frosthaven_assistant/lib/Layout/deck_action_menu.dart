@@ -8,7 +8,7 @@ import 'deck_action.dart';
 /// [DeckAction]. The controller positions it above the draw pile and owns
 /// dismissal (tap outside).
 class DeckActionMenu extends StatelessWidget {
-  static const double width = 150.0;
+  static const double width = 190.0;
   static const double height = 50.0;
   static const double _kIconSize = 30.0;
   static const double _kSlotSize = 46.0;

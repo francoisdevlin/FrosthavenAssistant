@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:frosthaven_assistant/Resource/commands/change_stat_commands/change_bless_command.dart';
-import 'package:frosthaven_assistant/Resource/commands/change_stat_commands/change_curse_command.dart';
-import 'package:frosthaven_assistant/Resource/commands/shuffle_modifier_deck_command.dart';
 import 'package:frosthaven_assistant/Resource/state/game_state.dart';
 
-import '../Resource/game_methods.dart';
 import '../Resource/scaling.dart';
 import '../Resource/ui_utils.dart';
 import '../services/service_locator.dart';
-
-enum DeckAction { shuffle, bless, curse }
+import 'deck_action.dart';
 
 /// Icon wheel shown while drag-selecting an action on a modifier deck.
 /// Mirrors [SelectHealthWheel]: the strip of icons slides 1:1 with the
@@ -38,7 +33,6 @@ class SelectDeckActionState extends State<SelectDeckAction> {
   static const double _kIconSizeUnselected = 22.0;
   static const double _kSlotSizeSelected = 44.0;
   static const double _kSlotSizeUnselected = 36.0;
-  static const int _kMaxBlessCurse = 10;
 
   // Wheel order: dragging right lowers the scroll offset, so the actions sit
   // below the initial "none" item and arrive at the center one by one.
@@ -48,11 +42,6 @@ class SelectDeckActionState extends State<SelectDeckAction> {
     DeckAction.shuffle,
     null,
   ];
-  static const Map<DeckAction, String> _kIcons = {
-    DeckAction.shuffle: "assets/images/abilities/shuffle.png",
-    DeckAction.bless: "assets/images/abilities/bless.png",
-    DeckAction.curse: "assets/images/abilities/curse.png",
-  };
 
   int selected = _kItems.length - 1;
   FixedExtentScrollController? scrollController;
@@ -96,25 +85,7 @@ class SelectDeckActionState extends State<SelectDeckAction> {
     if (action == null) {
       return;
     }
-    final deck = GameMethods.getModifierDeck(widget.deckName, _gameState);
-    switch (action) {
-      case DeckAction.shuffle:
-        _gameState.action(
-            ShuffleModifierDeckCommand(widget.deckName, gameState: _gameState));
-        break;
-      case DeckAction.bless:
-        if (deck.getRemovable("bless").value < _kMaxBlessCurse) {
-          _gameState.action(ChangeBlessCommand.deck(deck, gameState: _gameState)
-            ..setChange(1));
-        }
-        break;
-      case DeckAction.curse:
-        if (deck.getRemovable("curse").value < _kMaxBlessCurse) {
-          _gameState.action(ChangeCurseCommand.deck(deck, gameState: _gameState)
-            ..setChange(1));
-        }
-        break;
-    }
+    executeDeckAction(action, widget.deckName, _gameState);
     selected = _kItems.length - 1;
   }
 
@@ -153,7 +124,7 @@ class SelectDeckActionState extends State<SelectDeckAction> {
         width: iconSize,
         height: iconSize,
         child: Image.asset(
-          _kIcons[action] ?? "",
+          deckActionIcons[action] ?? "",
           fit: BoxFit.contain,
         ));
   }

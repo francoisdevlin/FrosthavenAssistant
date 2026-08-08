@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosthaven_assistant/Layout/ModifierDeckWidget/modifier_deck_widget.dart';
 import 'package:frosthaven_assistant/Layout/deck_action_controller.dart';
+import 'package:frosthaven_assistant/Layout/deck_action_menu.dart';
 import 'package:frosthaven_assistant/Layout/select_deck_action.dart';
 import 'package:frosthaven_assistant/Resource/commands/draw_modifier_card_command.dart';
 import 'package:frosthaven_assistant/Resource/game_methods.dart';
@@ -160,6 +161,96 @@ void main() {
 
       await pumpWidget(tester, monsterDeckName);
       expect(find.byType(DeckActionController), findsNothing);
+    });
+  });
+
+  group('DeckActionController long-press menu', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.longPress(find.byType(DeckActionController));
+      await tester.pump();
+    }
+
+    testWidgets('long-press opens the action menu', (
+      WidgetTester tester,
+    ) async {
+      await pumpWidget(tester, monsterDeckName);
+      await openMenu(tester);
+      expect(find.byType(DeckActionMenu), findsOneWidget);
+    });
+
+    testWidgets('tapping outside dismisses the menu without acting', (
+      WidgetTester tester,
+    ) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final blessBefore = deck.getRemovable("bless").value;
+      final discardBefore = deck.discardPileSize;
+
+      await pumpWidget(tester, monsterDeckName);
+      await openMenu(tester);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump();
+
+      expect(find.byType(DeckActionMenu), findsNothing);
+      expect(deck.getRemovable("bless").value, blessBefore);
+      expect(deck.discardPileSize, discardBefore);
+    });
+
+    testWidgets('tapping the bless icon adds a bless and closes the menu', (
+      WidgetTester tester,
+    ) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final blessBefore = deck.getRemovable("bless").value;
+
+      await pumpWidget(tester, monsterDeckName);
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('deckAction-bless')));
+      await tester.pump();
+
+      expect(deck.getRemovable("bless").value, blessBefore + 1);
+      expect(find.byType(DeckActionMenu), findsNothing);
+    });
+
+    testWidgets('tapping the curse icon adds a curse', (
+      WidgetTester tester,
+    ) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      final curseBefore = deck.getRemovable("curse").value;
+
+      await pumpWidget(tester, monsterDeckName);
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('deckAction-curse')));
+      await tester.pump();
+
+      expect(deck.getRemovable("curse").value, curseBefore + 1);
+    });
+
+    testWidgets('tapping the shuffle icon folds the discard back in', (
+      WidgetTester tester,
+    ) async {
+      final deck = GameMethods.getModifierDeck(
+        monsterDeckName,
+        getIt<GameState>(),
+      );
+      getIt<GameState>().action(
+        DrawModifierCardCommand(monsterDeckName, gameState: getIt<GameState>()),
+      );
+      expect(deck.discardPileSize, greaterThan(0));
+
+      await pumpWidget(tester, monsterDeckName);
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('deckAction-shuffle')));
+      await tester.pump();
+
+      expect(deck.discardPileSize, 0);
     });
   });
 }
